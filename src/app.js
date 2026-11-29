@@ -1,5 +1,9 @@
-import { calculate, formatMoney, exportCSV } from './core.js';
+import { calculate, formatMoney, exportCSV, splitRules } from './core.js';
 const $ = id => document.getElementById(id);
+for (const [value, title] of Object.entries(splitRules.feeModes)) {
+  const option = document.createElement('option'); option.value = value; option.textContent = title; $('fee-mode').append(option);
+}
+$('participant-limit').textContent = splitRules.maxParticipants;
 const presets = {
   platform: { total: '1000.00', fee: { rate: '0.38', fixed: '0.00', mode: 'before', participantId: '' }, participants: [{ id: 'platform', name: '平台佣金', kind: 'percent', value: '5.00' }, { id: 'supplier', name: '供应商', kind: 'percent', value: '30.00' }, { id: 'store', name: '门店', kind: 'remainder', value: '' }] },
   fixed: { total: '1000.00', fee: { rate: '0.00', fixed: '0.00', mode: 'before', participantId: '' }, participants: [{ id: 'supplier', name: '供应商货款', kind: 'fixed', value: '200.00' }, { id: 'platform', name: '平台佣金', kind: 'percent', value: '5.00' }, { id: 'store', name: '门店', kind: 'remainder', value: '' }] },
@@ -24,10 +28,10 @@ function payerOptions() {
 function addParty(p) {
   const row = document.createElement('div'); row.className = 'party'; row.dataset.id = p.id;
   const nameLabel = document.createElement('label'); nameLabel.textContent = '分配方名称';
-  const name = document.createElement('input'); name.className = 'party-name'; name.value = p.name; name.maxLength = 80; nameLabel.append(name);
+  const name = document.createElement('input'); name.className = 'party-name'; name.value = p.name; name.maxLength = splitRules.maxNameLength; nameLabel.append(name);
   const kindLabel = document.createElement('label'); kindLabel.textContent = '分配方式';
   const kind = document.createElement('select'); kind.className = 'party-kind';
-  for (const [value, text] of [['percent', '按比例（%）'], ['fixed', '固定金额（元）'], ['remainder', '剩余金额']]) { const option = document.createElement('option'); option.value = value; option.textContent = text; kind.append(option); }
+  for (const [value, text] of Object.entries(splitRules.participantKinds)) { const option = document.createElement('option'); option.value = value; option.textContent = text; kind.append(option); }
   kind.value = p.kind; kindLabel.append(kind);
   const valueLabel = document.createElement('label'); valueLabel.textContent = '比例 / 金额';
   const value = document.createElement('input'); value.className = 'party-value'; value.inputMode = 'decimal'; value.value = p.value; value.disabled = p.kind === 'remainder'; valueLabel.append(value);
@@ -41,7 +45,7 @@ function addParty(p) {
 function setConfig(config) {
   $('total').value = config.total; $('fee-rate').value = config.fee.rate; $('fee-fixed').value = config.fee.fixed; $('fee-mode').value = config.fee.mode;
   $('participants').replaceChildren(); config.participants.forEach(addParty); payerOptions(); $('fee-payer').value = config.fee.participantId || '';
-  $('add').disabled = config.participants.length >= 50; invalidate();
+  $('add').disabled = config.participants.length >= splitRules.maxParticipants; invalidate();
 }
 function readConfig() { return { total: $('total').value, fee: { rate: $('fee-rate').value, fixed: $('fee-fixed').value, mode: $('fee-mode').value, participantId: $('fee-payer').value }, participants: participants() }; }
 function render(data) {
@@ -67,7 +71,7 @@ function run() {
 }
 for (const id of ['total', 'fee-rate', 'fee-fixed']) $(id).addEventListener('input', invalidate);
 $('fee-mode').addEventListener('change', () => { payerOptions(); invalidate(); }); $('fee-payer').addEventListener('change', invalidate);
-$('add').addEventListener('click', () => { if (participants().length >= 50) return; addParty({ id: 'p-' + crypto.randomUUID(), name: '新分配方', kind: 'percent', value: '0.00' }); payerOptions(); invalidate(); $('add').disabled = participants().length >= 50; });
+$('add').addEventListener('click', () => { if (participants().length >= splitRules.maxParticipants) return; addParty({ id: 'p-' + crypto.randomUUID(), name: '新分配方', kind: 'percent', value: '0.00' }); payerOptions(); invalidate(); $('add').disabled = participants().length >= splitRules.maxParticipants; });
 $('calculate').addEventListener('click', run);
 $('demo').addEventListener('click', () => { setConfig(presets[$('preset').value]); run(); });
 $('import').addEventListener('change', async event => {

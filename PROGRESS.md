@@ -28,3 +28,7 @@ B06 adds only a development-time AST policy and architectural ownership document
 ## B07: split import lifecycle
 
 Actual Edge reproduction confirmed an older import's finally block cleared a newer pending file selection, despite generation checks protecting result data. Cleanup now checks the selected File identity before resetting its own input. Five controlled state scenarios and the original business browser acceptance pass; all 25 Node tests and build pass. The new state suite is included in Linux CI. No schema/financial/CLI changes. ADR 0004 records ownership, behavior and why a new state abstraction was rejected. Independent review/integration remain pending.
+
+## B07: canonical split rules
+
+Core now owns immutable limits and fee/participant choices in splitRules. Core validation, app controls/add-button behavior and the HTML limit hint all consume it; old option markup, browser lists and repeated 50/80 literals were removed. Public IDs/order/defaults/titles and strict input-type/error behavior remain intact. All 26 Node tests, business browser checks (including 50-party import/remove/re-add, option titles/order and name maxlength) and controlled async-state checks pass locally. ADR 0005 documents alternatives and deletion test. Earlier B06/import lifecycle commit e6f7db6 passed Linux CI run 46260123618; the new specification batch still needs its own CI evidence.
