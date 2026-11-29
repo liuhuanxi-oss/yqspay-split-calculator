@@ -36,3 +36,7 @@ Core now owns immutable limits and fee/participant choices in splitRules. Core v
 ## B10: actual packed-consumer acceptance
 
 New test/package.test.js packs the actual seven-file archive, installs it offline in an isolated temporary consumer with development dependencies omitted, verifies the npm command shim and imports the package by its public name. It checks exact-cent sample outputs, normalized JSON round trip, CSV, installed CLI help/stdout/file output and the additive rule metadata. Only the intended runtime package is installed. All 27 Node tests pass locally; this new head still needs Linux CI. No npm publication occurred. The preceding canonical rule batch 64584b5 passed full Linux CI 46260837676, including business/state browser suites and all 56 strict style comparisons.
+
+## Independent review remediation
+
+Read-only review reproduced two validation gaps: overlapping selector lists evaded duplicate declaration checks, and node:module/createRequire could hide CLI-to-browser edges. Styles now key declarations per individual AST selector; local runtime loader factories are explicitly rejected. New negative/positive fixtures pass. The shared domain image/file API gap is also closed. Package acceptance now invokes the installed yqspay-split command through offline npm exec rather than a hard-coded bin script. All 30 Node tests pass locally; runtime algorithms/CSS are unchanged. Independent follow-up and new full Linux CI are pending.

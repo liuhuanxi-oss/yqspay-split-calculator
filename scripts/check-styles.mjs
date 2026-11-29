@@ -16,11 +16,13 @@ export function auditStyles(source) {
     });
     const contexts = [];
     for (let parent = rule.parent; parent && parent.type !== 'root'; parent = parent.parent) contexts.unshift(`@${parent.name} ${parent.params}`);
-    const selector = selectorParser().processSync(rule.selector, { lossless: false });
-    for (const declaration of rule.nodes.filter(node => node.type === 'decl')) {
-      const key = JSON.stringify([contexts, selector, declaration.prop]);
-      if (seen.has(key)) errors.push(`duplicate property authority: ${contexts.join('/')} ${selector} ${declaration.prop}`);
-      seen.add(key);
+    const individualSelectors = selectors.nodes.map(selector => selectorParser().processSync(selector.toString().trim(), { lossless: false }));
+    for (const selector of individualSelectors) {
+      for (const declaration of rule.nodes.filter(node => node.type === 'decl')) {
+        const key = JSON.stringify([contexts, selector, declaration.prop]);
+        if (seen.has(key)) errors.push(`duplicate property authority: ${contexts.join('/')} ${selector} ${declaration.prop}`);
+        seen.add(key);
+      }
     }
   });
   return [...new Set(errors)];

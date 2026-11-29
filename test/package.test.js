@@ -43,11 +43,13 @@ test('packed consumer imports and CLI run offline without development dependenci
     `;
     run(['--input-type=module', '-e', script], consumer);
     const installed = join(consumer, 'node_modules/yqspay-split-calculator');
-    assert.match(run([join(installed, 'bin/split.mjs'), '--help'], consumer), /--input/);
-    const args = [join(installed, 'bin/split.mjs'), '--input', join(installed, 'examples/platform.json')];
-    const result = JSON.parse(run(args, consumer)); assert.equal(result.feeCents, 380);
-    assert.match(run([...args, '--csv'], consumer), /预计净额/);
-    const output = join(consumer, 'result.json'); run([...args, '--out', output], consumer);
+    // npm exec invokes the installed command shim on Windows and POSIX; no internal script shortcut.
+    const command = args => run([npmCli, 'exec', '--offline', '--yes=false', '--', 'yqspay-split', ...args], consumer);
+    assert.match(command(['--help']), /--input/);
+    const args = ['--input', join(installed, 'examples/platform.json')];
+    const result = JSON.parse(command(args)); assert.equal(result.feeCents, 380);
+    assert.match(command([...args, '--csv']), /预计净额/);
+    const output = join(consumer, 'result.json'); command([...args, '--out', output]);
     assert.deepEqual(JSON.parse(await readFile(output, 'utf8')), result);
   } finally { await rm(temp, { recursive: true, force: true }); }
 });

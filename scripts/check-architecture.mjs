@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 // New runtime modules must have an explicit owner; this is not a security sandbox.
 export const ownership = Object.freeze({ 'src/core.js': 'domain', 'src/app.js': 'browser', 'bin/split.mjs': 'cli' });
-const platformNames = new Set(['window', 'document', 'globalThis', 'self', 'global', 'navigator', 'location', 'process', 'Buffer', 'fetch', 'localStorage', 'sessionStorage', 'indexedDB', 'caches', 'Worker', 'WebSocket', 'XMLHttpRequest', 'require', 'eval', 'Function']);
+const platformNames = new Set(['window', 'document', 'globalThis', 'self', 'global', 'navigator', 'location', 'process', 'Buffer', 'fetch', 'localStorage', 'sessionStorage', 'indexedDB', 'caches', 'Worker', 'WebSocket', 'XMLHttpRequest', 'createImageBitmap', 'Image', 'ImageBitmap', 'FileReader', 'OffscreenCanvas', 'HTMLCanvasElement', 'File', 'Blob', 'require', 'eval', 'Function']);
 
 export function auditModules(sources, owners = ownership) {
   const errors = [], graph = new Map();
@@ -18,7 +18,10 @@ export function auditModules(sources, owners = ownership) {
     catch (error) { errors.push(`${file}: ${error.message}`); continue; }
     const issue = (node, text) => errors.push(`${file}:${node.loc.start.line}: ${text}`);
     function dependency(node, specifier) {
-      if (role === 'cli' && typeof specifier === 'string' && specifier.startsWith('node:')) return;
+      if (role === 'cli' && typeof specifier === 'string' && specifier.startsWith('node:')) {
+        if (specifier === 'node:module') issue(node, 'runtime loader factories are not allowed; use literal ES module imports');
+        return;
+      }
       if (typeof specifier !== 'string' || !specifier.startsWith('.')) {
         issue(node, 'runtime imports must be literal local modules; platform/package I/O belongs at an adapter boundary'); return;
       }

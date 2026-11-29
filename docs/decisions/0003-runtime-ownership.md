@@ -13,3 +13,5 @@ A new application service would only forward `calculate`/`exportCSV` and leak th
 ## Compatibility
 
 No runtime module is moved. Package exports, CLI flags, JSON schema, error messages and financial behavior are unchanged. The existing independent CLI/calculation/browser baselines remain authoritative. `npm test` runs the real source audit and rejection fixtures automatically; `npm run check:architecture` offers a focused check.
+
+Independent review follow-up: the static runtime graph cannot see dependencies hidden by CommonJS loader factories. CLI imports of node:module are now prohibited in favor of literal ES imports; named/namespace/dynamic negative fixtures enforce it. Browser image/file/canvas globals are also explicitly reserved at the domain boundary. These rules enforce declared development architecture rather than claim a security sandbox.
