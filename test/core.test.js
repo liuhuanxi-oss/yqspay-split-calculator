@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { calculate, toCents, formatMoney, exportCSV } from '../src/core.js';
+import { calculate, toCents, formatMoney, exportCSV, splitRules } from '../src/core.js';
 const example = JSON.parse(readFileSync(new URL('../examples/platform.json', import.meta.url), 'utf8'));
 const config = () => structuredClone(example);
 const conserve = r => assert.equal(r.rows.reduce((s, p) => s + BigInt(p.netCents), 0n) + BigInt(r.feeCents), BigInt(r.totalCents));
@@ -71,4 +71,22 @@ test('all three fee modes conserve cents across 300 varying order values', () =>
 });
 test('maximum supported amount is processed without loss of integer precision', () => {
   const c = config(); c.total = '90071992547409.91'; for (const mode of ['before', 'participant', 'proportional']) { c.fee.mode = mode; c.fee.participantId = 'store'; conserve(calculate(c)); }
+});
+
+test('canonical rule metadata preserves public options and participant/name boundaries', () => {
+  assert.equal(splitRules.maxParticipants, 50);
+  assert.equal(splitRules.maxNameLength, 80);
+  assert.deepEqual(Object.keys(splitRules.feeModes), ['before', 'participant', 'proportional']);
+  assert.deepEqual(Object.keys(splitRules.participantKinds), ['percent', 'fixed', 'remainder']);
+  assert.ok(Object.isFrozen(splitRules) && Object.isFrozen(splitRules.feeModes) && Object.isFrozen(splitRules.participantKinds));
+  const c = config();
+  c.participants = Array.from({ length: 50 }, (_, i) => ({ id: 'p' + i, name: 'x'.repeat(80), kind: i === 49 ? 'remainder' : 'fixed', value: '0' }));
+  assert.equal(calculate(c).rows.length, 50);
+  c.participants[0].name += 'x'; assert.throws(() => calculate(c), /名称须为 1 至 80 个字符/);
+  c.participants[0].name = 'ok'; c.participants.push({ id: 'extra', name: 'extra', kind: 'fixed', value: '0' });
+  assert.throws(() => calculate(c), /请设置 1 至 50 个分配方/);
+  for (const invalid of ['toString', '__proto__', { toString: () => 'before' }, { toString: () => 'percent' }]) {
+    const input = config(); input.fee.mode = invalid; assert.throws(() => calculate(input), /承担方式无效/);
+    input.fee.mode = 'before'; input.participants[0].kind = invalid; assert.throws(() => calculate(input), /分配类型无效/);
+  }
 });

@@ -15,6 +15,14 @@ try {
   const origin = new URL(base).origin;
   page.on('request', request => { if (new URL(request.url()).origin !== origin) outside.push(request.url()); });
   await page.goto(base);
+  assert.deepEqual(await page.locator('#fee-mode option').evaluateAll(options => options.map(o => [o.value, o.textContent])), [
+    ['before', '先扣手续费，再分配'], ['participant', '按原金额分配，指定一方承担'], ['proportional', '按原金额分配，各方按分配额分摊']
+  ]);
+  assert.deepEqual(await page.locator('.party-kind').first().locator('option').evaluateAll(options => options.map(o => [o.value, o.textContent])), [
+    ['percent', '按比例（%）'], ['fixed', '固定金额（元）'], ['remainder', '剩余金额']
+  ]);
+  assert.equal(await page.locator('.party-name').first().evaluate(input => input.maxLength), 80);
+  assert.equal(await page.locator('#participant-limit').textContent(), '50');
   await page.getByRole('button', { name: '开始试算' }).click();
   await page.getByRole('status').filter({ hasText: '试算完成' }).waitFor();
   assert.match(await page.locator('#rows').innerText(), /49\.81/);
@@ -43,6 +51,16 @@ try {
   await page.locator('#preset').selectOption('platform'); await page.getByRole('button', { name: '载入演示并试算' }).click();
   await page.setViewportSize({ width: 390, height: 844 }); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await page.screenshot({ path: resolve(artifacts, 'mobile.png'), fullPage: true });
+  const limitConfig = { total: '1.00', fee: { rate: '0', fixed: '0', mode: 'before' }, participants: Array.from({ length: 50 }, (_, i) => ({ id: 'p' + i, name: '分配方' + i, kind: i === 49 ? 'remainder' : 'fixed', value: '0' })) };
+  await page.locator('#import').setInputFiles({ name: 'limit.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(limitConfig)) });
+  await page.getByRole('status').filter({ hasText: '试算完成' }).waitFor();
+  assert.equal(await page.locator('.party').count(), 50);
+  assert.equal(await page.locator('#add').isDisabled(), true);
+  await page.locator('.remove').first().click();
+  assert.equal(await page.locator('#add').isDisabled(), false);
+  await page.locator('#add').click();
+  assert.equal(await page.locator('.party').count(), 50);
+  assert.equal(await page.locator('#add').isDisabled(), true);
   assert.deepEqual(errors, []); assert.deepEqual(consoleErrors, []); assert.deepEqual(outside, []);
-  console.log('Browser checks passed: three fee modes, custom rule editing, oversubscription errors, payer validation, JSON round trip, CSV download, invalid import preservation, add/remove parties, fixed and rounding presets, stale-result reset, 390px layout, no console/page errors or external requests.');
+  console.log('Browser checks passed: canonical options/name limit, 50-party import/remove/re-add boundary, three fee modes, custom rule editing, oversubscription errors, payer validation, JSON round trip, CSV download, invalid import preservation, add/remove parties, fixed and rounding presets, stale-result reset, 390px layout, no console/page errors or external requests.');
 } finally { await browser.close(); }

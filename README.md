@@ -19,7 +19,7 @@
 
 ## 立即运行
 
-需要 Node.js 22+，基本运行和核心测试无需安装依赖：
+需要 Node.js 22+，日常运行无需安装依赖，开发验收先执行 npm ci：
 
 ```sh
 git clone https://github.com/liuhuanxi-oss/yqspay-split-calculator.git
@@ -81,8 +81,11 @@ console.log(result.rows[0].netCents); // 5000，单位分
 ## 验证与部署
 
 ```sh
+npm ci
 npm test
 npm run build
+npm run check:architecture
+npm run check:styles
 ```
 
 `dist/` 可发布至 GitHub Pages 或静态服务器。自动工作流测试通过后构建部署。浏览器验收：`npm ci` 安装开发依赖，启动本地服务，再执行 `npm run test:browser`；默认使用本机 Edge，可通过 `BROWSER_CHANNEL=chrome` 或 `TEST_URL` 改变浏览器和验收地址。
@@ -96,3 +99,5 @@ npm run build
 ## 有钱收开源工具
 
 需要核对支付账单，使用[有钱收对账助手](https://liuhuanxi-oss.github.io/yqspay-reconcile/)。需要将规则用于实际交易，可了解[有钱收智能分账服务](https://www.yqspay.com/smart-settlement)。两款开源工具均可独立使用，无需开通有钱收账户。
+
+开发样式验收：启动服务后设置 TEST_URL，运行 `node scripts/style-baseline.mjs --verify`。脚本从 Git 中读取 8c1cd51 原始样式，在同一 DOM 下验证 7 个宽度、8 种状态的计算样式、布局与严格截图等价；需要包含该基线提交的历史。截图必须先连续两次相同，不使用像素容差；不稳定环境会报错并保留诊断，不能算通过。

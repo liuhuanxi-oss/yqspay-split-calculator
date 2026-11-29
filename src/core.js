@@ -1,3 +1,14 @@
+// Domain authority consumed by validation and browser controls.
+export const splitRules = Object.freeze({
+  maxParticipants: 50,
+  maxNameLength: 80,
+  feeModes: Object.freeze({
+    before: '先扣手续费，再分配',
+    participant: '按原金额分配，指定一方承担',
+    proportional: '按原金额分配，各方按分配额分摊'
+  }),
+  participantKinds: Object.freeze({ percent: '按比例（%）', fixed: '固定金额（元）', remainder: '剩余金额' })
+});
 const MAX = BigInt(Number.MAX_SAFE_INTEGER);
 const SCALE = 10000n;
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -34,17 +45,17 @@ export function calculate(input) {
   const feeRate = rate(input.fee.rate, '手续费率');
   const feeFixed = decimal(input.fee.fixed, '固定手续费', MAX);
   const mode = input.fee.mode;
-  if (!['before', 'participant', 'proportional'].includes(mode)) throw new Error('手续费承担方式无效。');
+  if (typeof mode !== 'string' || !Object.hasOwn(splitRules.feeModes, mode)) throw new Error('手续费承担方式无效。');
   const fee = halfUp(total * feeRate, SCALE) + feeFixed;
   if (fee > total) throw new Error('手续费不能超过订单金额。');
   const base = mode === 'before' ? total - fee : total;
-  if (!Array.isArray(input.participants) || input.participants.length < 1 || input.participants.length > 50) throw new Error('请设置 1 至 50 个分配方。');
+  if (!Array.isArray(input.participants) || input.participants.length < 1 || input.participants.length > splitRules.maxParticipants) throw new Error(`请设置 1 至 ${splitRules.maxParticipants} 个分配方。`);
   const ids = new Set();
   const participants = input.participants.map((p, i) => {
     if (!object(p) || typeof p.id !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(p.id) || ids.has(p.id)) throw new Error(`第 ${i + 1} 方的 ID 无效或重复。`);
     ids.add(p.id);
-    if (typeof p.name !== 'string' || !p.name.trim() || p.name.trim().length > 80) throw new Error(`第 ${i + 1} 方名称须为 1 至 80 个字符。`);
-    if (!['percent', 'fixed', 'remainder'].includes(p.kind)) throw new Error(`第 ${i + 1} 方的分配类型无效。`);
+    if (typeof p.name !== 'string' || !p.name.trim() || p.name.trim().length > splitRules.maxNameLength) throw new Error(`第 ${i + 1} 方名称须为 1 至 ${splitRules.maxNameLength} 个字符。`);
+    if (typeof p.kind !== 'string' || !Object.hasOwn(splitRules.participantKinds, p.kind)) throw new Error(`第 ${i + 1} 方的分配类型无效。`);
     const value = p.kind === 'percent' ? rate(p.value, `${p.name}比例`) : p.kind === 'fixed' ? decimal(p.value, `${p.name}固定金额`, MAX) : 0n;
     return { id: p.id, name: p.name.trim(), kind: p.kind, value };
   });
