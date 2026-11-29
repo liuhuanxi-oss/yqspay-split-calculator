@@ -31,6 +31,7 @@ jobs:
         run: |
           node scripts/serve.mjs > /tmp/yqspay-split-server.log 2>&1 &
           node scripts/browser-smoke.mjs
+          node scripts/browser-state.mjs
           node scripts/style-baseline.mjs --verify
       - uses: actions/upload-artifact@v4
         if: failure()

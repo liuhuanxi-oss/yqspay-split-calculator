@@ -80,7 +80,10 @@ $('import').addEventListener('change', async event => {
     const validated = calculate(input?.config ?? input);
     setConfig(validated.config); run();
   } catch (error) { if (token === generation) message(`导入失败，原规则保留：${error.message}`, true); }
-  finally { event.target.value = ''; }
+  finally {
+    // An older read must not clear a file selected by a newer import.
+    if (event.target.files[0] === file) event.target.value = '';
+  }
 });
 function download(content, type, filename) {
   const url = URL.createObjectURL(new Blob([content], { type })), a = document.createElement('a'); a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);

@@ -24,3 +24,7 @@ The candidate stylesheet removes 34 foreign reconciliation component rules and s
 B04/B05 draft PR: https://github.com/liuhuanxi-oss/yqspay-split-calculator/pull/1 at 05b2992. CI run https://github.com/liuhuanxi-oss/yqspay-split-calculator/actions/runs/46259241823 passed 19 tests, build, functional browser acceptance and every one of 56 strict style comparisons. The prior requirement for an independent Linux run is satisfied; this does not prove Windows screenshot stability. Production deployment was skipped because this is a draft PR.
 
 B06 adds only a development-time AST policy and architectural ownership documentation (ADR 0003). The baseline source graph already has the desired deep domain boundary, so no forwarding wrapper or runtime module migration is justified. Six source-policy tests plus 19 existing tests pass locally. Independent peer review is still pending; automated CI is not peer review.
+
+## B07: split import lifecycle
+
+Actual Edge reproduction confirmed an older import's finally block cleared a newer pending file selection, despite generation checks protecting result data. Cleanup now checks the selected File identity before resetting its own input. Five controlled state scenarios and the original business browser acceptance pass; all 25 Node tests and build pass. The new state suite is included in Linux CI. No schema/financial/CLI changes. ADR 0004 records ownership, behavior and why a new state abstraction was rejected. Independent review/integration remain pending.
