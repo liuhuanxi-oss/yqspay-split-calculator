@@ -10,3 +10,11 @@ B07/B08 pending: input/async lifecycle, environment/error/logging and packaging 
 Reconciliation draft PR: https://github.com/liuhuanxi-oss/yqspay-reconcile/pull/1
 QR draft PR: https://github.com/liuhuanxi-oss/yqspay-qrcode-print/pull/1
 Both candidate branches are unmerged; peer review and full-goal acceptance remain pending.
+
+## B05 implementation
+
+Build and serving now import one asset/MIME manifest, with the six existing public URLs preserved. Generated dist is verified to be the exact project output directory and rebuilt cleanly. A real HTTP/build contract seeds obsolete JS and synthetic .env output and verifies only allowed files remain, bytes/MIME/headers match and private paths return 404. Local Node tests pass (19 total including the pending style guard), build passes, and business browser acceptance passes. Independent review/integration pending.
+
+## B04 candidate and verification limits
+
+The candidate stylesheet removes 34 foreign reconciliation component rules and seven provably shadowed declarations, keeps responsive contexts and the public comment-only split.css URL. Original/current style probes compare the same DOM against immutable Git baseline 8c1cd51 over 56 states. Windows Edge control screenshots of the original itself vary at a single raster line; strict consecutive-identical screenshot stabilization can also fail. This is NOT recorded as a visual pass and no pixel tolerance was introduced. An independent Linux Chromium run is required before claiming pixel equivalence. All static CSS checks and 19 Node tests pass; ordinary business browser acceptance passes.
