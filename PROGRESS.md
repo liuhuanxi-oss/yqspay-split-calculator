@@ -2,9 +2,9 @@
 
 Full goal covers all three tools and remains active. This isolated worktree is based on 8c1cd51, branch refactor/site-and-style. Source main has no uncommitted changes. Existing Node baseline: 15/15 tests pass, including CLI, fee modes, rounding, signed-input rejection and 900 varying-order/mode conservation cases.
 
-B04 pending: measure actual stylesheet usage/overrides with browser baselines before removing copied reconciliation rules; preserve all supported responsive layouts and error/empty states.
-B05 pending: one public asset/MIME manifest, complete build/serve migration, stale-output exclusion and real HTTP/distribution contract checks.
-B06 pending: domain/browser/CLI ownership and cycle guards, preserving public core exports and CLI flags.
+B04 implemented and verified in Linux Chromium: canonical stylesheet, ownership checks and all 56 strict computed-style/geometry/pixel comparisons pass. Windows Edge capture stability remains unproven. Peer review/integration pending.
+B05 implemented and verified: one asset/MIME manifest, migrated build/serve and independent HTTP/distribution contracts; committed as 6f1b58f. Peer review/integration pending.
+B06 implemented and locally verified: domain/browser/CLI ownership and cycle guards; public core exports and CLI flags unchanged. 25 Node tests, focused AST audit and build pass. Peer review/integration pending.
 B07/B08 pending: input/async lifecycle, environment/error/logging and packaging audit. No authentication, backend account store or remote cache should be invented for this local tool.
 
 Reconciliation draft PR: https://github.com/liuhuanxi-oss/yqspay-reconcile/pull/1
@@ -18,3 +18,9 @@ Build and serving now import one asset/MIME manifest, with the six existing publ
 ## B04 candidate and verification limits
 
 The candidate stylesheet removes 34 foreign reconciliation component rules and seven provably shadowed declarations, keeps responsive contexts and the public comment-only split.css URL. Original/current style probes compare the same DOM against immutable Git baseline 8c1cd51 over 56 states. Windows Edge control screenshots of the original itself vary at a single raster line; strict consecutive-identical screenshot stabilization can also fail. This is NOT recorded as a visual pass and no pixel tolerance was introduced. An independent Linux Chromium run is required before claiming pixel equivalence. All static CSS checks and 19 Node tests pass; ordinary business browser acceptance passes.
+
+## Latest verified evidence
+
+B04/B05 draft PR: https://github.com/liuhuanxi-oss/yqspay-split-calculator/pull/1 at 05b2992. CI run https://github.com/liuhuanxi-oss/yqspay-split-calculator/actions/runs/46259241823 passed 19 tests, build, functional browser acceptance and every one of 56 strict style comparisons. The prior requirement for an independent Linux run is satisfied; this does not prove Windows screenshot stability. Production deployment was skipped because this is a draft PR.
+
+B06 adds only a development-time AST policy and architectural ownership documentation (ADR 0003). The baseline source graph already has the desired deep domain boundary, so no forwarding wrapper or runtime module migration is justified. Six source-policy tests plus 19 existing tests pass locally. Independent peer review is still pending; automated CI is not peer review.

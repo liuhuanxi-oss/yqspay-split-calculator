@@ -84,6 +84,7 @@ console.log(result.rows[0].netCents); // 5000，单位分
 npm ci
 npm test
 npm run build
+npm run check:architecture
 npm run check:styles
 ```
 

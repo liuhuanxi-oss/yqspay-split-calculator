@@ -24,6 +24,7 @@
     "build": "node scripts/build.mjs",
     "dev": "node scripts/serve.mjs",
     "test:browser": "node scripts/browser-smoke.mjs",
+    "check:architecture": "node scripts/check-architecture.mjs",
     "check:styles": "node scripts/check-styles.mjs",
     "test:styles": "node scripts/style-baseline.mjs"
   },
@@ -41,6 +42,7 @@
     "url": "https://github.com/liuhuanxi-oss/yqspay-split-calculator.git"
   },
   "devDependencies": {
+    "acorn": "8.19.0",
     "playwright": "1.65.1",
     "postcss": "8.5.34",
     "postcss-selector-parser": "7.2.1"
