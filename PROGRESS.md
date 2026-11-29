@@ -32,3 +32,7 @@ Actual Edge reproduction confirmed an older import's finally block cleared a new
 ## B07: canonical split rules
 
 Core now owns immutable limits and fee/participant choices in splitRules. Core validation, app controls/add-button behavior and the HTML limit hint all consume it; old option markup, browser lists and repeated 50/80 literals were removed. Public IDs/order/defaults/titles and strict input-type/error behavior remain intact. All 26 Node tests, business browser checks (including 50-party import/remove/re-add, option titles/order and name maxlength) and controlled async-state checks pass locally. ADR 0005 documents alternatives and deletion test. Earlier B06/import lifecycle commit e6f7db6 passed Linux CI run 46260123618; the new specification batch still needs its own CI evidence.
+
+## B10: actual packed-consumer acceptance
+
+New test/package.test.js packs the actual seven-file archive, installs it offline in an isolated temporary consumer with development dependencies omitted, verifies the npm command shim and imports the package by its public name. It checks exact-cent sample outputs, normalized JSON round trip, CSV, installed CLI help/stdout/file output and the additive rule metadata. Only the intended runtime package is installed. All 27 Node tests pass locally; this new head still needs Linux CI. No npm publication occurred. The preceding canonical rule batch 64584b5 passed full Linux CI 46260837676, including business/state browser suites and all 56 strict style comparisons.
